@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Happy Birthday Varshini</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #ffe6e6;
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+
+        .loader button {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #fff;
+            border: none;
+            border-radius: 50px;
+            color: #ff6666;
+            cursor: pointer;
+            font-family: 'Pacifico', cursive;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .loader button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Main Content */
+        .main {
+            display: none; /* Hidden until start is clicked */
+            min-height: 100vh;
+            position: relative;
+            background: linear-gradient(180deg, #fff0f0 0%, #ffe6e6 100%);
+        }
+
+        .area {
+            font-family: 'Pacifico', cursive;
+            font-size: 3.5rem;
+            color: #ff4d4d;
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .type-wrap {
+            font-size: 1.5rem;
+            color: #555;
+            min-height: 80px;
+            margin-top: 20px;
+        }
+
+        .cake img {
+            max-width: 300px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .banner-img {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .balloon-border {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Confetti Canvas */
+        #confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="loader" id="loader">
+        <button id="play">Click to Start the Party!</button>
+    </div>
+
+    <audio id="song" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+        Your browser isn't invited for super fun audio time.
+    </audio>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="main" id="main-content">
+        <div class="container pt-5">
+            <div class="row align-items-center">
+                
+                <div class="col-12 col-xl-6 mx-auto text-center">
+                    <img src="https://placehold.co/600x400/ffccdd/ff4444?text=Happy+Birthday+Varshini!" class="banner-img" alt="Birthday Banner">
+                </div>
+
+                <div class="col-12 text-center">
+                    <div id="name" class="area">Varshini</div>
+                    
+                    <div class="type-wrap">
+                        <div id="typed-strings" style="display: none;">
+                            <p>Happy Birthday <strong>Varshini</strong>!</p>
+                            <p>Have a wonderful day...</p>
+                            <p>Filled with joy, laughter...</p>
+                            <p>And lots of cake!</p>
+                        </div>
+                        <span id="typed" style="white-space:pre;"></span>
+                    </div>
+                </div>
+
+                <div class="col-12 text-center cake">
+                    <img src="https://media.giphy.com/media/He4wudo59enf2/giphy.gif" alt="Birthday Cake">
+                </div>
+            </div>
+        </div>
+        
+        </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // 1. Handle the Start Button
+            $('#play').click(function() {
+                // Fade out loader
+                $('#loader').fadeOut(1000, function() {
+                    // Show main content
+                    $('.main').fadeIn(1000);
+                    
+                    // Start Music
+                    var audio = document.getElementById("song");
+                    audio.volume = 0.5; 
+                    audio.play().catch(function(error) {
+                        console.log("Audio play failed: " + error);
+                    });
+
+                    // Start Typing Animation
+                    new Typed('#typed', {
+                        stringsElement: '#typed-strings',
+                        typeSpeed: 50,
+                        backSpeed: 30,
+                        backDelay: 1000,
+                        startDelay: 500,
+                        loop: true
+                    });
+
+                    // Start Confetti
+                    fireConfetti();
+                });
+            });
+
+            // Confetti Helper Function
+            function fireConfetti() {
+                var duration = 15 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+
+                    if (timeLeft <= 0) {
+                        return clearInterval(interval);
+                    }
+
+                    var particleCount = 50 * (timeLeft / duration);
+                    // since particles fall down, start a bit higher than random
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+                }, 250);
+            }
+        });
+    </script>
+</body>
+</html>
